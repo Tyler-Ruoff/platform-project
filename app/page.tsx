@@ -1,69 +1,118 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
+import FilterDropdown from "./FilterDropdown";
 
-export default function Home() {
+// Each category and piece of equipment from the wger API looks like { id: 10, name: "Abs" }
+type Option = { id: number; name: string };
+
+export default function WorkoutGenerator() {
+  // lists that come from the API
+  const [categories, setCategories] = useState<Option[]>([]); // "option" is made above using key word "type", this
+  const [equipment, setEquipment] = useState<Option[]>([]);    // makes it so that we do not have to retype the same option more than once
+
+  // what the user picked in each dropdown ("" means "Any")
+  const [pickedCategory, setPickedCategory] = useState("");
+  const [pickedEquipment, setPickedEquipment] = useState("");
+
+  // the exercise names we get back after clicking "Generate Workout"
+  const [exerciseNames, setExerciseNames] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+
+  function generateWorkout() {
+    // language=2 means English. limit=100 means "give me up to 100 exercises"
+    let url = "https://wger.de/api/v2/exerciseinfo/?language=2&limit=100";
+
+    // only add a filter if the user picked something (the API breaks on empty filters)
+    if (pickedCategory !== "") {
+      url = url + "&category=" + pickedCategory;
+    }
+    if (pickedEquipment !== "") {
+      url = url + "&equipment=" + pickedEquipment;
+    }
+
+    setMessage("Loading...");
+
+    fetch(url)
+      .then((response) => response.json())
+      .then((json) => {
+        console.log(json);
+
+        /* Each exercise has a "translations" list with its name in many languages.
+           We loop through and keep only the English one (language 2). */
+        const names: string[] = [];
+        for (const exercise of json.results) {
+          for (const translation of exercise.translations) {
+            if (translation.language === 2) {
+              names.push(translation.name);
+            }
+          }
+        }
+
+        setExerciseNames(names);
+        if (names.length === 0) {
+          setMessage("No exercises found. Try different filters.");
+        } else {
+          setMessage("");
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        setMessage("Something went wrong. Try again.");
+      });
+  }
+
+  /* useEffect runs the code inside it once, right after the page first shows up.
+     We use it to load the dropdown options from the API without needing a button. */
+  useEffect(() => {
+    fetch("https://wger.de/api/v2/exercisecategory/")
+      .then((response) => response.json())
+      .then((json) => {
+        console.log(json);
+        // the list is inside json.results
+        setCategories(json.results);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+
+    fetch("https://wger.de/api/v2/equipment/")
+      .then((response) => response.json())
+      .then((json) => {
+        setEquipment(json.results);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <h1>FitFinder</h1>
+      <h2>Workout Generator</h2>
+
+      <FilterDropdown
+        label="Muscle group:"
+        options={categories}
+        value={pickedCategory}
+        onPick={setPickedCategory}
+      />
+
+      <FilterDropdown
+        label="Equipment:"
+        options={equipment}
+        value={pickedEquipment}
+        onPick={setPickedEquipment}
+      />
+
+      <button onClick={generateWorkout}>Generate Workout</button>
+
+      <p>{message}</p>
+
+      <ul>
+        {exerciseNames.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
     </div>
   );
 }
