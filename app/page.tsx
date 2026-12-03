@@ -101,41 +101,79 @@ export default function WorkoutGenerator() {
   }, []);
 
   return (
-    <div>
-      <h1>FitFinder</h1>
-      <h2>Workout Generator</h2>
+    <div className="flex flex-col gap-8">
+      <header className="text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Fit<span className="text-brand-600 dark:text-brand-400">Finder</span>
+        </h1>
+        <h2 className="mt-2 text-lg text-muted">Workout Generator</h2>
+      </header>
 
-      <fieldset disabled={isGenerating} aria-label="Workout filters">
-        <FilterDropdown
-          label="Muscle group:"
-          options={categories}
-          value={pickedCategory}
-          onPick={setPickedCategory}
-        />
-        {categoryLoadFailed && (
-          <p role="alert">Could not load muscle groups. Reload the page to retry.</p>
-        )}
+      <fieldset
+        disabled={isGenerating}
+        aria-label="Workout filters"
+        className="grid gap-5 rounded-2xl border border-border bg-surface p-6 shadow-sm sm:grid-cols-2 sm:p-8"
+      >
+        <div className="flex flex-col gap-2">
+          <FilterDropdown
+            label="Muscle group:"
+            options={categories}
+            value={pickedCategory}
+            onPick={setPickedCategory}
+          />
+          {categoryLoadFailed && (
+            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
+              Could not load muscle groups. Reload the page to retry.
+            </p>
+          )}
+        </div>
 
-        <FilterDropdown
-          label="Equipment:"
-          options={equipment}
-          value={pickedEquipment}
-          onPick={setPickedEquipment}
-        />
-        {equipmentLoadFailed && (
-          <p role="alert">Could not load equipment. Reload the page to retry.</p>
-        )}
+        <div className="flex flex-col gap-2">
+          <FilterDropdown
+            label="Equipment:"
+            options={equipment}
+            value={pickedEquipment}
+            onPick={setPickedEquipment}
+          />
+          {equipmentLoadFailed && (
+            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
+              Could not load equipment. Reload the page to retry.
+            </p>
+          )}
+        </div>
 
-        <button onClick={generateWorkout}>Generate Workout</button>
+        <button
+          onClick={generateWorkout}
+          className="cursor-pointer rounded-lg bg-brand-600 px-5 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:bg-brand-900 disabled:cursor-wait disabled:opacity-70 sm:col-span-2"
+        >
+          {isGenerating ? "Generating..." : "Generate Workout"}
+        </button>
       </fieldset>
 
-      <p role="status">{message}</p>
+      <p role="status" className="text-center text-muted empty:hidden">
+        {message}
+      </p>
 
-      <ul>
-        {exerciseNames.map((name) => (
-          <li key={name}>{name}</li>
-        ))}
-      </ul>
+      {exerciseNames.length > 0 && (
+        <section aria-label="Exercises" className="flex flex-col gap-4">
+          <p className="text-sm font-medium text-muted">
+            {exerciseNames.length} exercise{exerciseNames.length === 1 ? "" : "s"} found
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {exerciseNames.map((name, index) => (
+              <li
+                key={name}
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md"
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-100">
+                  {index + 1}
+                </span>
+                <span className="font-medium">{name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
