@@ -1,17 +1,28 @@
+/* Shared looks for the form fields. They are exported so the "Number of exercises"
+   select on the page can use the exact same styling as the dropdowns made here. */
+
+// The small uppercase label above a field.
+export const fieldLabelStyle = "text-xs font-semibold uppercase tracking-widest text-muted";
+
+// Goes on a wrapper around the <select>. The "after:" classes draw the little down arrow
+// on the right, because appearance-none (below) hides the browser's own arrow.
+export const selectArrowStyle =
+  "relative block after:pointer-events-none after:absolute after:right-4 after:top-1/2 after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2 after:border-muted after:content-['']";
+
+// The dark, bordered, rounded dropdown itself.
+export const selectStyle =
+  "w-full cursor-pointer appearance-none rounded-lg border border-border bg-raised py-3 pr-10 pl-4 text-base text-white transition-colors hover:border-accent/60 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent/40 disabled:cursor-not-allowed disabled:opacity-60";
+
 /* One dropdown menu. We use it twice on the Workout Generator page:
    once for muscle group and once for equipment. */
 export default function FilterDropdown({ label, options, value, onPick }:
   { label: string; options: { id: number; name: string }[]; value: string; onPick: (value: string) => void }) {
 
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-medium">
-      {label}
-      <span className="relative">
-        <select
-          value={value}
-          onChange={(e) => onPick(e.target.value)}
-          className="w-full cursor-pointer appearance-none rounded-lg border border-border bg-background px-3 py-2.5 pr-10 text-base font-normal text-foreground transition-colors hover:border-brand-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+    <label className="flex flex-col gap-2">
+      <span className={fieldLabelStyle}>{label}</span>
+      <span className={selectArrowStyle}>
+        <select value={value} onChange={(e) => onPick(e.target.value)} className={selectStyle}>
           <option value="">Any</option>
           {options.map((option) => (
             <option key={option.id} value={option.id}>
@@ -19,19 +30,6 @@ export default function FilterDropdown({ label, options, value, onPick }:
             </option>
           ))}
         </select>
-        {/* custom arrow, since appearance-none hides the browser's default one */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted"
-        >
-          <path
-            fillRule="evenodd"
-            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-            clipRule="evenodd"
-          />
-        </svg>
       </span>
     </label>
   );

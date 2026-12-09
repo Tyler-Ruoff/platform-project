@@ -24,16 +24,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 sm:py-16">
-          {children}
-        </main>
+        {/* Each page sets its own width and its own <main>, so pages can have full-width sections. */}
+        {children}
         <footer className="border-t border-border py-6 text-center text-sm text-muted">
           Exercise data from{" "}
           <a
             href="https://wger.de"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-brand-600 underline-offset-4 hover:underline dark:text-brand-400"
+            className="font-medium text-accent underline-offset-4 hover:underline"
           >
             wger
           </a>
